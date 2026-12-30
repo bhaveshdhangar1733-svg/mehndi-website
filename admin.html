@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mehndi Studio Admin Panel</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #fffaf4;
+    color: #38251d;
+}
+
+header {
+    background: #702b35;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+h2, h3 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+form {
+    background: white;
+    padding: 25px;
+    max-width: 450px;
+    margin: 20px auto;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px #ddd;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background: #702b35;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #a64d57;
+}
+
+.delete-btn {
+    background: #c62828;
+}
+
+.delete-btn:hover {
+    background: #8e1717;
+}
+
+.hidden {
+    display: none;
+}
+
+.dashboard-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 25px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.design-card {
+    background: white;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px #ddd;
+    text-align: center;
+}
+
+.design-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.design-card h3 {
+    margin: 12px;
+}
+
+footer {
+    background: #4b2028;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    margin-top: 40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌸 Mehndi Art Studio 🌸</h1>
+    <p>Author Admin Dashboard</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+
+<div id="loginBox">
+
+<h2>Admin Login</h2>
+
+<form id="loginForm">
+
+<input type="text"
+id="username"
+placeholder="Admin Username"
+required>
+
+<input type="password"
+id="password"
+placeholder="Admin Password"
+required>
+
+<button type="submit">Login</button>
+
+</form>
+
+</div>
+
+
+<!-- ADMIN DASHBOARD -->
+
+<div id="adminPanel" class="hidden">
+
+<h2>Welcome Author!</h2>
+
+<div class="dashboard-actions">
+
+<button onclick="showAddSection()">
+➕ Add New Design
+</button>
+
+<button onclick="showRemoveSection()">
+🗑️ Remove Design
+</button>
+
+<button onclick="showSettingsSection()">
+⚙️ Change Username / Password
+</button>
+
+<button onclick="logout()">
+Logout
+</button>
+
+</div>
+
+
+<!-- ADD DESIGN -->
+
+<div id="addSection" class="hidden">
+
+<h2>➕ Add New Mehndi Design</h2>
+
+<form id="uploadForm">
+
+<input type="text"
+id="designName"
+placeholder="Enter Design Name"
+required>
+
+<textarea
+id="designDescription"
+placeholder="Enter Design Description">
+</textarea>
+
+<input type="file"
+id="designImage"
+accept="image/*"
+required>
+
+<button type="submit">
+Upload Design
+</button>
+
+</form>
+
+</div>
+
+
+<!-- REMOVE DESIGN -->
+
+<div id="removeSection" class="hidden">
+
+<h2>🗑️ Remove Mehndi Design</h2>
+
+<p style="text-align:center">
+Select a design and click Delete to remove it.
+</p>
+
+<div id="adminGallery" class="gallery"></div>
+
+</div>
+
+
+<!-- ADMIN SETTINGS -->
+
+<div id="settingsSection" class="hidden">
+
+<h2>⚙️ Admin Account Settings</h2>
+
+<form id="settingsForm">
+
+<h3>Change Username</h3>
+
+<input type="text"
+id="newUsername"
+placeholder="Enter New Username"
+required>
+
+<h3>Change Password</h3>
+
+<input type="password"
+id="currentPassword"
+placeholder="Enter Current Password"
+required>
+
+<input type="password"
+id="newPassword"
+placeholder="Enter New Password"
+required>
+
+<input type="password"
+id="confirmPassword"
+placeholder="Confirm New Password"
+required>
+
+<button type="submit">
+Update Admin Details
+</button>
+
+</form>
+
+</div>
+
+</div>
+</div>
+
+
+<footer>
+<p>© 2026 Mehndi Art Studio | Admin Panel</p>
+</footer>
+
+
+<script>
+
+// DEFAULT ADMIN LOGIN
+
+const DEFAULT_USERNAME = "admin";
+const DEFAULT_PASSWORD = "admin123";
+
+let adminUsername =
+localStorage.getItem("adminUsername") || DEFAULT_USERNAME;
+
+let adminPassword =
+localStorage.getItem("adminPassword") || DEFAULT_PASSWORD;
+
+const STORAGE_KEY = "mehndiDesigns";
+
+let designs = JSON.parse(
+localStorage.getItem(STORAGE_KEY) || "[]"
+);
+
+
+// ADMIN LOGIN
+
+document.getElementById("loginForm").onsubmit =
+function(e) {
+
+e.preventDefault();
+
+const user =
+document.getElementById("username").value;
+
+const pass =
+document.getElementById("password").value;
+
+if(user === adminUsername &&
+pass === adminPassword) {
+
+document.getElementById("loginBox")
+.classList.add("hidden");
+
+document.getElementById("adminPanel")
+.classList.remove("hidden");
+
+showAddSection();
+
+alert("Login Successful!");
+
+} else {
+
+alert("Invalid Username or Password!");
+
+}
+
+};
+
+
+// SHOW ADD SECTION
+
+function showAddSection() {
+
+document.getElementById("addSection")
+.classList.remove("hidden");
+
+document.getElementById("removeSection")
+.classList.add("hidden");
+
+document.getElementById("settingsSection")
+.classList.add("hidden");
+
+}
+
+
+// SHOW REMOVE SECTION
+
+function showRemoveSection() {
+
+document.getElementById("addSection")
+.classList.add("hidden");
+
+document.getElementById("removeSection")
+.classList.remove("hidden");
+
+document.getElementById("settingsSection")
+.classList.add("hidden");
+
+displayDesigns();
+
+}
+
+
+// SHOW SETTINGS SECTION
+
+function showSettingsSection() {
+
+document.getElementById("addSection")
+.classList.add("hidden");
+
+document.getElementById("removeSection")
+.classList.add("hidden");
+
+document.getElementById("settingsSection")
+.classList.remove("hidden");
+
+document.getElementById("settingsForm").reset();
+
+document.getElementById("newUsername").value =
+adminUsername;
+
+}
+
+
+// SAVE DESIGNS
+
+function saveDesigns() {
+
+localStorage.setItem(
+STORAGE_KEY,
+JSON.stringify(designs)
+);
+
+}
+
+
+// ADD DESIGN
+
+document.getElementById("uploadForm").onsubmit =
+function(e) {
+
+e.preventDefault();
+
+const name =
+document.getElementById("designName").value.trim();
+
+const description =
+document.getElementById("designDescription").value.trim();
+
+const file =
+document.getElementById("designImage").files[0];
+
+if(!file || !file.type.startsWith("image/")) {
+
+alert("Please select a valid image!");
+return;
+
+}
+
+if(file.size > 2 * 1024 * 1024) {
+
+alert("Image must be smaller than 2 MB!");
+return;
+
+}
+
+const reader = new FileReader();
+
+reader.onload = function() {
+
+designs = JSON.parse(
+localStorage.getItem(STORAGE_KEY) || "[]"
+);
+
+designs.push({
+
+name: name,
+description: description,
+image: reader.result
+
+});
+
+saveDesigns();
+
+document.getElementById("uploadForm").reset();
+
+displayDesigns();
+
+alert("New Mehndi Design Added Successfully!");
+
+};
+
+reader.readAsDataURL(file);
+
+};
+
+
+// DISPLAY DESIGNS
+
+function displayDesigns() {
+
+designs = JSON.parse(
+localStorage.getItem(STORAGE_KEY) || "[]"
+);
+
+const gallery =
+document.getElementById("adminGallery");
+
+gallery.innerHTML = "";
+
+designs.forEach((design, index) => {
+
+const card = document.createElement("div");
+
+card.className = "design-card";
+
+const img = document.createElement("img");
+img.src = design.image;
+img.alt = design.name;
+
+const title = document.createElement("h3");
+title.textContent = design.name;
+
+const description = document.createElement("p");
+description.textContent = design.description || "";
+
+const deleteButton = document.createElement("button");
+
+deleteButton.className = "delete-btn";
+deleteButton.textContent = "🗑️ Delete Design";
+
+deleteButton.onclick = function() {
+deleteDesign(index);
+};
+
+card.appendChild(img);
+card.appendChild(title);
+card.appendChild(description);
+card.appendChild(deleteButton);
+
+gallery.appendChild(card);
+
+});
+
+if(designs.length === 0) {
+
+gallery.innerHTML =
+"<p>No designs available to remove.</p>";
+
+}
+
+}
+
+
+// DELETE DESIGN
+
+function deleteDesign(index) {
+
+if(confirm("Are you sure you want to delete this design?")) {
+
+designs.splice(index, 1);
+
+saveDesigns();
+
+displayDesigns();
+
+alert("Design Removed Successfully!");
+
+}
+
+}
+
+
+// CHANGE ADMIN USERNAME AND PASSWORD
+
+document.getElementById("settingsForm").onsubmit =
+function(e) {
+
+e.preventDefault();
+
+const username =
+document.getElementById("newUsername").value.trim();
+
+const currentPassword =
+document.getElementById("currentPassword").value;
+
+const newPassword =
+document.getElementById("newPassword").value;
+
+const confirmPassword =
+document.getElementById("confirmPassword").value;
+
+
+// CHECK CURRENT PASSWORD
+
+if(currentPassword !== adminPassword) {
+
+alert("Current password is incorrect!");
+return;
+
+}
+
+
+// CHECK USERNAME
+
+if(username.length < 3) {
+
+alert("Username must contain at least 3 characters!");
+return;
+
+}
+
+
+// CHECK PASSWORD
+
+if(newPassword.length < 6) {
+
+alert("Password must contain at least 6 characters!");
+return;
+
+}
+
+
+// CONFIRM PASSWORD
+
+if(newPassword !== confirmPassword) {
+
+alert("New passwords do not match!");
+return;
+
+}
+
+
+// SAVE NEW DETAILS
+
+adminUsername = username;
+adminPassword = newPassword;
+
+localStorage.setItem(
+"adminUsername",
+adminUsername
+);
+
+localStorage.setItem(
+"adminPassword",
+adminPassword
+);
+
+alert("Admin Username and Password Updated Successfully!");
+
+document.getElementById("settingsForm").reset();
+
+showAddSection();
+
+};
+
+
+// LOGOUT
+
+function logout() {
+
+document.getElementById("adminPanel")
+.classList.add("hidden");
+
+document.getElementById("loginBox")
+.classList.remove("hidden");
+
+document.getElementById("loginForm").reset();
+
+document.getElementById("username").value = "";
+document.getElementById("password").value = "";
+
+}
+
+</script>
+
+</body>
+</html>
